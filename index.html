@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theo dõi thai kỳ</title>
+<meta name="claude:search" content="Trang theo dõi thai kỳ: tuổi thai hôm nay, biểu đồ chiều dài phôi và nhịp tim thai, mô hình 3D thai nhi theo từng tuần từ tuần 7 đến 40, mô hình 3D của bé dựng theo siêu âm 19/12, danh sách các lần khám kèm ảnh và lịch khám. Tông màu hồng ấm, có thanh trượt chọn tuần.">
+<meta name="description" content="Trang theo dõi thai kỳ: tuổi thai hôm nay, biểu đồ chiều dài phôi và tim thai, mô hình 3D theo tuần, các lần siêu âm và lịch khám.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f5,#16110f);--ink:light-dark(#2a1c18,#f6ece8);--mut:light-dark(#7a6660,#b9a8a2);--card:light-dark(#ffffff,#211a17);--line:light-dark(#f0ddd5,#3a2d28);--acc:#e8634a;--acc2:light-dark(#fde3da,#4a2a22);--blue:#3b82c4;--ok:light-dark(#2f7d4f,#7fd3a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.05;margin:8px 0}
+h2{font-weight:600;font-size:24px;line-height:1.2;margin:36px 0 10px}
+p{margin:0 0 10px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--acc2)}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#hom-nay">Hôm nay</a><a href="#bieu-do">Biểu đồ</a><a href="#be-hien-tai">Bé hiện tại 3D</a><a href="#mo-hinh">Theo tuần</a><a href="#lan-kham">Các lần khám</a><a href="#lich">Lịch khám</a></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(40px,9vw,64px);font-weight:600;line-height:1;color:var(--acc)}
+.bar{height:14px;border-radius:999px;background:var(--acc2);position:relative;overflow:hidden;margin:14px 0 6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:999px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpis b{display:block;font-size:22px;font-weight:600}
+.kpis span{font-size:13px;color:var(--mut)}
+</style>
+<section id="hom-nay">
+<h1>Theo dõi thai kỳ</h1>
+<p class="mut" id="eddLine"></p>
+<div class="hero">
+<div class="card">
+<div class="mut">Tuổi thai hôm nay, <span id="today"></span></div>
+<div class="big" id="ga">…</div>
+<div class="bar"><i id="prog" style="width:0"></i></div>
+<div class="ticks"><span>0</span><span>3 tháng đầu · 13 tuần</span><span>27 tuần</span><span>40</span></div>
+<p style="margin-top:12px" id="countdown"></p>
+<p class="mut" id="nextUp"></p>
+</div>
+<div class="kpis" id="kpis"></div>
+</div>
+</section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.charts svg{width:100%;height:240px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<section id="bieu-do">
+<h2>Phôi lớn đúng chuẩn, tim thai tăng đều</h2>
+<div class="charts">
+<div class="card"><div style="font-weight:500">Chiều dài phôi CRL (mm) theo tuổi thai</div><svg id="crlChart"></svg>
+<div class="legend"><span><i style="background:var(--acc)"></i>Số đo thật</span><span><i style="background:var(--acc2)"></i>Khoảng chuẩn ±5 ngày</span></div></div>
+<div class="card"><div style="font-weight:500">Nhịp tim thai (lần/phút)</div><svg id="hrChart"></svg>
+<div class="legend"><span><i style="background:var(--blue)"></i>Số đo thật</span><span><i style="background:var(--acc2)"></i>Khoảng bình thường</span></div></div>
+</div>
+</section>
+
+<style>
+.be{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 45% 40%,#4a1712,#170605);touch-action:none;cursor:grab}
+.be.us{background:#000 url(img/khung-19-12.jpg) center/100% 100%;cursor:default;touch-action:auto}
+.be canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#beLoad{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center}
+.badge{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;font-size:13px;color:#fff}
+[hidden]{display:none!important}
+</style>
+<section id="be-hien-tai">
+<h2>Bé 9 tuần 3 ngày, dựng theo siêu âm 19/12</h2>
+<div class="row" style="flex-wrap:wrap"><button id="mFree">Xem 3D</button><button id="mUs">Đặt lên ảnh siêu âm</button></div>
+<div class="be" id="be3d"><div id="beLoad">Đang tải mô hình…</div><div class="badge"><span id="beHb" style="color:#ff7a66">♥</span> 175 lần/phút · CRL 26,7 mm</div></div>
+<div class="row" id="beTools" style="flex-wrap:wrap"><button id="beFace">Nhìn mặt bé</button><button id="beSpin">Tự xoay</button><button id="beWall" class="on">Tử cung</button><button id="beHome">Về góc đầu</button></div>
+<label class="row mut" hidden>Độ đậm mô hình <input id="beOp" type="range" min="0" max="100" value="75"></label>
+<p><b>Theo số liệu thật:</b> tư thế, tỷ lệ đầu và thân, tay và chân giơ lên, đường viền túi ối lấy từ khung hình video 19/12; chiều dài 26,7 mm và nhịp tim 175 theo phiếu.</p>
+<p class="mut"><b>Phần minh họa:</b> nét mặt, ngón tay chân, màu da, mạch máu, độ dày theo chiều ngang và đường đi dây rốn dựng theo đặc điểm chung ở tuổi thai này, vì siêu âm 2D không thấy được. Đây không phải khuôn mặt thật của bé. Ổ bóc tách không vẽ vì phiếu 19/12 không ghi vị trí và kích thước.</p>
+</section>
+
+<style>
+.stage3d{position:relative;width:100%;height:min(70vw,420px);border-radius:16px;background:var(--acc2);touch-action:none;cursor:grab;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.row b{min-width:110px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.grid2 span{font-size:13px;color:var(--mut)}.grid2 b{display:block;font-size:20px;font-weight:600}
+</style>
+<style>.w3msg{position:absolute;inset:auto 0 12px;text-align:center;margin:0;font-size:14px;color:#f6ece8;pointer-events:none}#w3d{position:relative}</style>
+<section id="mo-hinh">
+<h2>Mô hình phát triển theo tuần</h2>
+<p class="mut">Thai nhi điển hình từng tuần, dựng theo tỷ lệ cơ thể trung bình, không phải bé nhà mình. Kéo để xoay, chụm hai ngón để phóng to.</p>
+<div class="row"><label for="wk" class="mut">Tuần</label><input id="wk" type="range" min="7" max="40" step="1"><b id="wkOut"></b></div>
+<div class="stage3d" id="w3d"><p id="w3dMsg" class="w3msg">Đang tải…</p></div>
+<div class="row" style="flex-wrap:wrap"><button id="bSac" class="on">Túi ối</button><button id="bRot" class="on">Tự xoay</button><button id="bNow">Về tuần hiện tại</button></div>
+<div class="grid2"><div><span id="lenL">Chiều dài</span><b id="mLen"></b></div><div><span>Cân nặng</span><b id="mWt"></b></div></div>
+<p style="margin-top:10px" id="mNote"></p>
+<p class="mut" style="font-size:13px" id="mGrid"></p>
+</section>
+
+
+
+<style>
+.tl{display:grid;gap:14px}
+.visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.visit.noimg{grid-template-columns:minmax(0,1fr)}
+.visit.alert{border-color:var(--acc)}
+@media(max-width:640px){.visit{grid-template-columns:minmax(0,1fr)}}
+.visit img{width:100%;border-radius:10px;display:block;cursor:zoom-in;background:#000}
+.vh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vh b{font-size:18px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--acc2)}
+dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh;border-radius:12px}
+dialog img{max-width:96vw;max-height:88vh;display:block}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:0}
+</style>
+<section id="lan-kham">
+<h2>Các lần khám</h2>
+<div class="tl" id="tl"></div>
+<dialog id="dlg"><button id="dlgX" aria-label="Đóng">Đóng</button><img id="dlgImg" alt=""></dialog>
+</section>
+
+<style>
+.sch{display:grid;gap:8px}
+.si{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+@media(max-width:560px){.si{grid-template-columns:minmax(0,1fr) auto}.si .d{grid-column:1/3}}
+.si .d{font-size:14px;color:var(--mut)}
+.si b{font-weight:600}
+.st{font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st.past{background:var(--line);color:var(--mut)}.st.now{background:var(--acc);color:#fff}.st.next{background:var(--acc2);color:var(--ink)}
+</style>
+<section id="lich">
+<h2>Lịch khám</h2>
+<div class="sch" id="sch"></div>
+</section>
+
+<footer style="margin:40px 0 20px;font-size:13px" class="mut">
+<p>Số liệu lấy từ phiếu siêu âm. Mô hình 3D và các con số ước tính chỉ để minh họa, mọi quyết định theo chỉ định của bác sĩ.</p>
+<p>Cập nhật: sửa file <code>data.js</code>, thêm ảnh vào thư mục <code>img/</code>, rồi đẩy lên GitHub.</p>
+</footer>
+</main>
+<script src="data.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+<script src="vendor/fflate.js"></script>
+<script src="model3d.js"></script>
+<script src="be-19-12.js"></script>
+<script src="be3d.js"></script>
+</body>
+</html>
