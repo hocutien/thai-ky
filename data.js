@@ -45,7 +45,7 @@ window.THAI = {
   ],
 
   schedule: [
-    { title: "Siêu âm độ mờ da gáy + sàng lọc tiền sản giật", from: "2027-01-06", to: "2027-01-19", ga: "12 tuần – 13 tuần 6 ngày", note: "Khung bắt buộc 30/12/2026 – 19/01/2027" },
+    { title: "Tái khám BS Uyên: đo độ mờ da gáy, hỏi sàng lọc tiền sản giật", from: "2027-01-09", to: "2027-01-09", ga: "12 tuần 3 ngày", note: "Khung đo da gáy đến hết 19/01/2027" },
     { title: "Khám định kỳ", from: "2027-02-03", to: "2027-02-03", ga: "16 tuần", note: "" },
     { title: "Siêu âm hình thái", from: "2027-03-03", to: "2027-03-17", ga: "20–22 tuần", note: "Sớm nhất từ 17/02" },
     { title: "Tầm soát đường huyết thai kỳ", from: "2027-03-31", to: "2027-04-28", ga: "24–28 tuần", note: "Nhịn ăn trước" },
