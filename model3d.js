@@ -73,7 +73,7 @@ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAtt
 g.setAttribute('a1',new THREE.BufferAttribute(a[0],4,true));g.setAttribute('a2',new THREE.BufferAttribute(a[1],4,true));return{g,ub:V(m[0],m[1],m[2]),hd:V(m[3],m[4],0)};}
 function load(w){return cache.has(w)?Promise.resolve():new Promise((ok,no)=>{wait[w]=ok;const s=document.createElement('script');s.src='tuan/t'+w+'.js';s.onerror=()=>{s.remove();no();};s.onload=()=>s.remove();document.head.appendChild(s);});}
 function info(w){const d=D[w];$('wkOut').textContent='Tuần '+w+(w===nowW?' (hiện tại)':'');$('lenL').textContent=w<20?'Chiều dài đầu mông':'Chiều dài đầu gót';
-$('mLen').textContent=d[0]<100?d[0]+' mm':(d[0]/10).toFixed(1).replace('.',',')+' cm';$('mWt').textContent=d[1];$('mNote').textContent='Tuần '+w+' bắt đầu '+fd(w)+'. '+d[2];
+$('mLen').textContent=d[0]<100?d[0]+' mm':(d[0]/10).toFixed(1).replace('.',',')+' cm';$('mWt').textContent=d[1];$('mNote').textContent='Tuần '+w+' bắt đầu '+fd(w)+' ('+window.GA_MONTHS((()=>{const d=new Date(lmp);d.setDate(d.getDate()+w*7);return d;})())+'). '+d[2];
 $('mGrid').textContent='Mỗi tuần đều được phóng cho vừa khung nên nhìn to bằng nhau; kích thước thật là số ở trên (trung bình chuẩn).'+(w>=31?' Từ tuần 31 mô hình quay dần đầu xuống.':'');}
 function show(w){const c=cache.get(w);cur=w;
 if(!body){body=new THREE.Mesh(c.g,skin);turnG.add(body);}else body.geometry=c.g;

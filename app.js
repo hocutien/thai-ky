@@ -7,6 +7,14 @@ const days = d => Math.round((d - lmp) / DAY);
 const fmt = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 const fmtS = s => fmt(P(s));
 const gaTxt = n => `${Math.floor(n / 7)} tuần ${n % 7} ngày`;
+// Quy đổi ra tháng ngày: đếm tháng dương lịch từ ngày đầu kỳ kinh quy đổi (T.lmp)
+const mTxt = d => {
+  let m = (d.getFullYear() - lmp.getFullYear()) * 12 + d.getMonth() - lmp.getMonth();
+  if (d.getDate() < lmp.getDate()) m--;
+  const n = Math.round((d - new Date(lmp.getFullYear(), lmp.getMonth() + m, lmp.getDate())) / DAY);
+  return m > 0 ? `${m} tháng ${n} ngày` : `${n} ngày`;
+};
+window.GA_MONTHS = mTxt;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = x => String(x).replace('.', ',');
 const $ = id => document.getElementById(id);
@@ -15,6 +23,7 @@ const $ = id => document.getElementById(id);
 const gd = days(today), left = Math.round((edd - today) / DAY);
 $('today').textContent = fmt(today);
 $('ga').textContent = gd >= 0 ? gaTxt(gd) : '—';
+$('gaM').textContent = gd >= 0 ? 'Tức ' + mTxt(today) : '';
 $('prog').style.width = Math.max(0, Math.min(100, gd / 280 * 100)) + '%';
 $('eddLine').textContent = `Dự sinh ${fmt(edd)} theo ${T.eddBy}.`;
 $('countdown').textContent = left > 0 ? `Còn ${left} ngày đến ngày dự sinh, đã đi được ${Math.round(gd / 280 * 100)}% chặng đường.` : (left === 0 ? 'Hôm nay là ngày dự sinh.' : `Đã qua ngày dự sinh ${-left} ngày.`);
@@ -24,7 +33,7 @@ if (up) { const dd = Math.round((P(up.from) - today) / DAY); $('nextUp').textCon
 const rob = d => ((d - 23.73) / 8.052) ** 2, robInv = c => 8.052 * Math.sqrt(c) + 23.73;
 const vs = T.visits.filter(v => v.crl), last = vs[vs.length - 1];
 const lastHr = [...T.visits].reverse().find(v => typeof v.hr === 'number');
-const lastV = T.visits[T.visits.length - 1];
+const lastV = [...T.visits].reverse().find(v => !v.ketQua);
 let est = '';
 if (last) { const el = Math.round((today - P(last.date)) / DAY), sa = robInv(last.crl) + el; if (sa <= 98 && el > 0) est = Math.round(rob(sa)); }
 const K = [
@@ -67,9 +76,9 @@ $('tl').innerHTML = [...T.visits].reverse().map(v => {
   const n = days(P(v.date));
   return `<article class="visit${v.img ? '' : ' noimg'}${v.alert ? ' alert' : ''}">
   ${v.img ? `<img src="${esc(v.img)}" alt="Ảnh siêu âm ngày ${esc(fmtS(v.date))}" loading="lazy" data-big="${esc(v.img)}">` : ''}
-  <div><div class="vh"><b>${esc(v.title)}</b><span class="mut">${esc(fmtS(v.date))} · ${n >= 0 ? esc(gaTxt(n)) : ''}</span></div>
+  <div><div class="vh"><b>${esc(v.title)}</b><span class="mut">${esc(fmtS(v.date))} · ${n >= 0 ? esc(gaTxt(n)) + ' (' + esc(mTxt(P(v.date))) + ')' : ''}</span></div>
   <div class="mut" style="font-size:14px">${esc(v.place)}</div>
-  <div class="chips">${chip('Tuổi thai', gaTxt(days(P(v.date))))}${chip('Túi thai', v.gs != null ? v.gs + ' mm' : null)}${chip('CRL', v.crl != null ? num(v.crl) + ' mm' : null)}${chip('Tim thai', typeof v.hr === 'number' ? v.hr + ' lần/phút' : v.hr)}${chip('Noãn hoàng', v.yolk)}</div>
+  <div class="chips">${chip('Túi thai', v.gs != null ? v.gs + ' mm' : null)}${chip('CRL', v.crl != null ? num(v.crl) + ' mm' : null)}${chip('Tim thai', typeof v.hr === 'number' ? v.hr + ' lần/phút' : v.hr)}${chip('Noãn hoàng', v.yolk)}</div>
   <p>${esc(v.note)}</p></div></article>`;
 }).join('');
 const dlg = $('dlg');
@@ -81,7 +90,8 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('sch').innerHTML = T.schedule.map(s => {
   const a = P(s.from), b = P(s.to), st = b < today ? ['past', 'Đã qua'] : a <= today ? ['now', 'Đang trong thời gian'] : ['next', 'Còn ' + Math.round((a - today) / DAY) + ' ngày'];
   const dt = s.from === s.to ? fmtS(s.from) : fmtS(s.from) + ' – ' + fmtS(s.to);
-  return `<div class="si"><div class="d">${esc(dt)}<br>${esc(s.ga)}</div><div><b>${esc(s.title)}</b><div class="mut" style="font-size:14px">${esc(s.note)}</div></div><span class="st ${st[0]}">${esc(st[1])}</span></div>`;
+  const mo = s.from === s.to ? mTxt(a) : mTxt(a) + ' – ' + mTxt(b);
+  return `<div class="si"><div class="d">${esc(dt)}<br>${esc(s.ga)}<br><span class="mo">${esc(mo)}</span></div><div><b>${esc(s.title)}</b><div class="mut" style="font-size:14px">${esc(s.note)}</div></div><span class="st ${st[0]}">${esc(st[1])}</span></div>`;
 }).join('');
 window.GA_DAYS = gd;
 }
